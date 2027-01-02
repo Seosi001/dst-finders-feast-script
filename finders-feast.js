@@ -52,7 +52,7 @@
     pickaxe: '/static/07F3DD65AB209411EE0CDB46B60B17C6B073D69215CEF7069C1F9E41',
     mined1: '/static/837FCF5CE4A536479945F8041DB5DFF2DF6AE164D5D65FD7405BA8E4',
     mined2: '/static/5DFEFD120466FE8FF8430D314BE295FAFE8A1274CBB5EA63AA914EF2',
-    mined3: '/static/5935285F3B787B1609EE960F3CA5AE9BC7C2BA2D54D5ADDCAA59142B',
+    mined3: '/static/5935285F0050940AE0D2BDE8DC30A72693EC6D7821B21715D1EB4DF6',
     stump1: '/static/B18AA679DD74B3AF8DE1146461CB75968E2091FB29F8C3A458ABA7E3',
     stump2: '/static/F7AC881665A835D244E87F25AC41A1B4B1945E4D8CBCB00E2B5FD2D8',
     stump3: '/static/62DEE3DC378E60FB153E4B0ABB557132402F45113F22E444EEAF47E2',
@@ -109,6 +109,7 @@
     rabbits9: ['26332146', '23562635', '24623874', '56058533', '57357427', '92367632', '14637488', '64636363', '53684864'],
     ginger5: ['632878983', '262845689', '467357027', '363738432', '526993748'],
     boulders12: ['82382369212', '31672358745', '46843568594', '36346357994', '32763248456', '35748536850', '93635742245', '53795769579', '53745764262', '73648459865', '31672357484', '29569854363'],
+    activeBeehives5: ['57342574', '36563773', '49579421', '34673463', '15642734'],
     merms6: ['85591256546', '70533253353', '52535023560', '35535526541', '15532135868', '64568618913'],
     hounds6: ['2326340598', '3724860992', '6324640800', '2522660236', '2627910352', '7324740337'],
     grass3: ['5581920374', '7143086295', '3920471658'],
@@ -410,53 +411,20 @@
         await clickEl(h);
       }
     }
-    // ===== 第 10 期：5 个有效蜂窝各凑 2 只蜜蜂 =====
+    // ===== 第 10 期：5 个有效大蜂窝各凑恰好 2 只蜜蜂 =====
     else if (hk === 'beehives-hint' || text.includes('biggest of combs') || text.includes('蜂')) {
-      const hives = byFiles([F.beehive1, F.beehive2, F.beehive3, F.beehive4]);
-      const clickHive = async (h, fx = 0.5, fy = 0.5) => {
-        const beforeLen = els().length;
-        const beforeIds = new Set(els().map(e => e.ID));
-        await clickEl(h, fx, fy);
-        const afterIds = new Set(els().map(e => e.ID));
-        const added = els().filter(e => !beforeIds.has(e.ID) && !tableCore.has(e.ID));
-        const removedCount = Array.from(beforeIds).filter(id => !afterIds.has(id)).length;
-        return { delta: els().length - beforeLen, added: added.length, removed: removedCount };
-      };
+      const countBees = hId =>
+        els().filter(e => e.ID.startsWith(hId) && e.ID.length > hId.length).length;
 
-      const offsets = [[0.5, 0.5], [0.5, 0.3], [0.5, 0.75]];
-      for (const h of hives) {
+      for (const hId of IDS.activeBeehives5) {
         if (done()) break;
-        // 1. 探测是否为有效蜂窝（若中心被遮挡，尝试上下偏移点）
-        let hitOffset = null;
-        let probe = null;
-        for (const [fx, fy] of offsets) {
-          probe = await clickHive(h, fx, fy);
-          if (done()) break;
-          if (probe.added > 0 || probe.removed > 0) {
-            hitOffset = [fx, fy];
-            break;
-          }
+        for (let k = 0; k < 25 && !done(); k++) {
+          if (countBees(hId) === 2) break;
+          const h = byId(hId);
+          if (!h) break;
+          await clickEl(h);
         }
-        if (done()) break;
-        if (!hitOffset) {
-          console.log(`  🐝 跳过无效蜂窝 ${h.ID} (${h.X.toFixed(1)}%, ${h.Y.toFixed(1)}%)`);
-          continue;
-        }
-        const [fx, fy] = hitOffset;
-        const deltas = [probe.delta];
-        let bees = probe.delta < 0 ? 0 : null; // null = 未知当前数量，需先触发一次归零
-        // 2. 若当前数量未知，先持续点击直到归零重置（delta < 0）；归零后精确调到恰好 2 只蜜蜂
-        for (let k = 0; k < 18 && !done(); k++) {
-          if (bees === 2) break;
-          const r = await clickHive(h, fx, fy);
-          deltas.push(r.delta);
-          if (r.delta < 0) {
-            bees = 0;
-          } else if (r.delta > 0 && bees !== null) {
-            bees += r.delta;
-          }
-        }
-        console.log(`  🐝 蜂窝 ${h.ID} 最终=${bees} 只蜜蜂, deltas=[${deltas.join(',')}]`);
+        console.log(`  🐝 蜂窝 ${hId} 当前蜜蜂数：${countBees(hId)}`);
       }
     }
     // ===== 第 11 期：叫醒沼泽 6 只鱼人站直 =====
