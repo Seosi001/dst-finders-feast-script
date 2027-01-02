@@ -413,38 +413,47 @@
     // ===== 第 10 期：5 个有效蜂窝各凑 2 只蜜蜂 =====
     else if (hk === 'beehives-hint' || text.includes('biggest of combs') || text.includes('蜂')) {
       const hives = byFiles([F.beehive1, F.beehive2, F.beehive3, F.beehive4]);
-      const hiveIds = new Set(hives.map(h => h.ID));
-      const beeFiles = new Set();
-      for (const e of els()) {
-        if (hiveIds.has(e.ID) || tableCore.has(e.ID)) continue;
-        if (hives.some(h => e.ID.startsWith(h.ID) || (!KNOWN_LATER_HASHES.has(e.Filename) && dist(e, h) < 8))) {
-          beeFiles.add(e.Filename);
-        }
-      }
-      const countBees = h => els().filter(e =>
-        e.ID !== h.ID && (e.ID.startsWith(h.ID) || (beeFiles.has(e.Filename) && dist(e, h) < 8.5))
-      ).length;
+      const clickHive = async h => {
+        const beforeLen = els().length;
+        const beforeIds = new Set(els().map(e => e.ID));
+        await clickEl(h);
+        const afterIds = new Set(els().map(e => e.ID));
+        const added = els().filter(e => !beforeIds.has(e.ID) && !tableCore.has(e.ID));
+        const removedCount = Array.from(beforeIds).filter(id => !afterIds.has(id)).length;
+        return { delta: els().length - beforeLen, added: added.length, removed: removedCount };
+      };
 
-      const activeHives = [];
       for (const h of hives) {
         if (done()) break;
-        if (countBees(h) > 0) {
-          activeHives.push(h);
+        // 1. 先探测是否为有效蜂窝；若是，持续点击直到触发重置归零（delta < 0）
+        const probe = await clickHive(h);
+        if (done()) break;
+        if (probe.added === 0 && probe.removed === 0) {
+          console.log(`  🐝 跳过无效蜂窝 ${h.ID} (${h.X.toFixed(1)}%, ${h.Y.toFixed(1)}%)`);
           continue;
         }
-        const before = snapMap();
-        await clickEl(h);
-        const added = els().filter(e => !before.has(e.ID) && !tableCore.has(e.ID));
-        const removed = Array.from(before.values()).filter(e => !byId(e.ID));
-        for (const a of added) beeFiles.add(a.Filename);
-        for (const r of removed) beeFiles.add(r.Filename);
-        if (added.length > 0 || removed.length > 0) activeHives.push(h);
-      }
-      for (const h of activeHives) {
+        let bees = 0;
+        let resetDone = probe.delta < 0;
+        if (!resetDone) {
+          for (let k = 0; k < 6 && !done(); k++) {
+            const r = await clickHive(h);
+            if (r.delta < 0) {
+              resetDone = true;
+              break;
+            }
+          }
+        }
         if (done()) break;
-        for (let k = 0; k < 6 && !done(); k++) {
-          if (countBees(h) === 2) break;
-          await clickEl(h);
+        // 2. 确认归零后，精确点到恰好 2 只蜜蜂
+        if (resetDone) {
+          for (let k = 0; k < 4 && bees < 2 && !done(); k++) {
+            const r = await clickHive(h);
+            if (r.delta > 0) bees += r.delta;
+            else if (r.delta < 0) bees = 0;
+          }
+          console.log(`  🐝 蜂窝 ${h.ID} 已调至 ${bees} 只蜜蜂`);
+        } else {
+          console.warn(`  🐝 蜂窝 ${h.ID} 未检测到归零重置`);
         }
       }
     }
