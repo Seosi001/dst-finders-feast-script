@@ -284,8 +284,7 @@
 
     const hk = sc.HintKey || '';
     const zhHint = zhMap[hk] || '';
-    const text = `${hk} | ${sc.HintText || ''} | ${zhHint}`.toLowerCase();
-    const isFinalDay = text.includes('最后一位冒险家') || text.includes('挨个去串个门') || hk.includes('final') || hk.includes('survivor') || hk.includes('adventur');
+    const isFinalDay = hk === 'wilson-hint' || Boolean(sc.RightArrow && sc.RightArrow.Shown === false);
 
     if (isFinalDay && isDay31Finished()) {
       console.log('%c✅ 检测到第 31 期（最终期）威尔逊与唱片礼盒已解锁！', 'color:#4caf50;font-weight:bold');
@@ -304,7 +303,7 @@
     console.log(`%c▶ 正在解谜 [${hk}]：${firstLine}`, 'color:#2196f3;font-weight:bold');
 
     // ===== 第 1 期：打碎沙滩 11 个木箱 =====
-    if (hk === 'beachcrates-hint' || text.includes('碎木片') || text.includes('splinters and planks')) {
+    if (hk === 'beachcrates-hint') {
       for (const id of IDS.crates11) {
         if (done()) break;
         for (let k = 0; k < 10 && !done(); k++) {
@@ -315,7 +314,7 @@
       }
     }
     // ===== 第 2 期：采摘 16 个浆果丛 =====
-    else if (hk === 'pickableberries-hint' || text.includes('圆溜溜的小球球') || text.includes('共十六')) {
+    else if (hk === 'pickableberries-hint') {
       for (const id of IDS.berries16) {
         if (done()) break;
         for (let k = 0; k < 3 && !done(); k++) {
@@ -326,7 +325,7 @@
       }
     }
     // ===== 第 3 期：7 颗高鸟蛋送回 7 个巢 =====
-    else if (hk === 'tallbirdeggs-hint' || text.includes('躺在地上冷冰冰') || text.includes('妈妈在高处瞪眼睛')) {
+    else if (hk === 'tallbirdeggs-hint') {
       const excludedIds = new Set([...tableCore, ...IDS.nests7, ...IDS.rabbits9, ...IDS.ginger5]);
       const isTableArea = e => e.X >= 44 && e.X <= 56 && e.Y >= 45 && e.Y <= 54;
       for (let round = 0; round < 10 && !done(); round++) {
@@ -345,7 +344,7 @@
       }
     }
     // ===== 第 4 期：9 只兔子赶回兔子洞 =====
-    else if (hk === 'rabbitholes-hint' || text.includes('长耳朵的小毛贼') || text.includes('回洞里住')) {
+    else if (hk === 'rabbitholes-hint') {
       for (const id of IDS.rabbits9) {
         if (done()) break;
         for (let k = 0; k < 3 && !done(); k++) {
@@ -356,7 +355,7 @@
       }
     }
     // ===== 第 5 期：5 座姜饼屋每扇门敲 3 下 =====
-    else if (hk === 'gingerbread-hint' || text.includes('甜甜蜜蜜小屋子') || text.includes('每扇门要敲三声')) {
+    else if (hk === 'gingerbread-hint') {
       const openSet = new Set([F.gingerOpen1, F.gingerOpen2, F.gingerOpen3, F.gingerOpen4]);
       for (const id of IDS.ginger5) {
         if (done()) break;
@@ -368,7 +367,7 @@
       }
     }
     // ===== 第 6 期：拾取鹤嘴锄敲完金矿 =====
-    else if (hk === 'goldveins-hint' || text.includes('闪闪发光的石头') || text.includes('glittering stones')) {
+    else if (hk === 'goldveins-hint') {
       const fullyMined = new Set([F.mined2, F.mined3]);
       const visited = new Set();
       for (const id of IDS.boulders12) {
@@ -389,7 +388,7 @@
       }
     }
     // ===== 第 7 期：15 个空心木找隐藏蜘蛛 =====
-    else if (hk === 'spiderlogs-hint' || text.includes('inside here is dark') || (text.includes('蜘蛛') && !text.includes('女王') && !text.includes('一打'))) {
+    else if (hk === 'spiderlogs-hint') {
       for (const s of byFiles([F.stump1, F.stump2, F.stump3, F.stump4])) {
         if (done()) break;
         const before = snapMap();
@@ -405,7 +404,7 @@
       }
     }
     // ===== 第 8 期：收集 9 桶雪球 =====
-    else if (hk === 'snowballs-hint' || text.includes('snowball') || text.includes('雪球')) {
+    else if (hk === 'snowballs-hint') {
       for (const b of byFiles(F.snowbucket)) {
         if (done()) break;
         await clickEl(b);
@@ -413,14 +412,14 @@
       if (!done() && byFiles(F.note)[0]) await clickEl(byFiles(F.note)[0]);
     }
     // ===== 第 9 期：点亮 7 座猪人房 =====
-    else if (hk === 'pighouses-hint' || text.includes('pighouse') || text.includes('猪')) {
+    else if (hk === 'pighouses-hint') {
       for (const h of byFiles(F.pighouse)) {
         if (done()) break;
         await clickEl(h);
       }
     }
     // ===== 第 10 期：5 个有效大蜂窝各凑恰好 2 只蜜蜂 =====
-    else if (hk === 'beehives-hint' || text.includes('biggest of combs') || text.includes('蜂')) {
+    else if (hk === 'beehives-hint') {
       const countBees = hId =>
         els().filter(e => e.ID.startsWith(hId) && e.ID.length > hId.length).length;
 
@@ -436,7 +435,7 @@
       }
     }
     // ===== 第 11 期：叫醒沼泽 6 只鱼人站直 =====
-    else if (hk === 'marshmerms-hint' || hk === 'standingmerms-hint' || text.includes('沼泽味最冲') || text.includes('merm')) {
+    else if (hk === 'standingmerms-hint') {
       for (let round = 0; round < 3 && !done(); round++) {
         const targets = [
           ...IDS.merms6.map(byId).filter(Boolean),
@@ -446,7 +445,6 @@
         for (const m of targets) {
           if (done() || seen.has(m.ID)) continue;
           seen.add(m.ID);
-          // 躺着熟睡的鱼人需要先点醒坐起再站直（通常需 4~8 次点击），点到站立贴图即停
           for (let k = 0; k < 25 && !done(); k++) {
             const cur = byId(m.ID);
             if (!cur || cur.Filename === F.mermStand) break;
@@ -457,7 +455,7 @@
       }
     }
     // ===== 第 12 期：点醒 6 只睡觉的猎犬 =====
-    else if (hk.includes('hound') || text.includes('鼻子湿漉漉') || text.includes('wettest of nose')) {
+    else if (hk === 'sleepinghounds-hint') {
       for (let round = 0; round < 2 && !done(); round++) {
         const hounds = IDS.hounds6.map(byId).filter(Boolean);
         for (const h of (hounds.length ? hounds : byFiles(F.houndSleep))) {
@@ -467,7 +465,7 @@
       }
     }
     // ===== 第 13 期：点亮 8 处火堆 =====
-    else if (hk === 'campfires-hint' || hk.includes('campfire') || text.includes('烤点零嘴香喷喷') || text.includes('treat to toast')) {
+    else if (hk === 'campfires-hint') {
       for (let round = 0; round < 3 && !done(); round++) {
         const pits = byFiles(F.firepit);
         if (!pits.length) break;
@@ -478,7 +476,7 @@
       }
     }
     // ===== 第 14 期：采集 12 处蘑菇 =====
-    else if (hk === 'mushrooms-hint' || hk.includes('mushroom') || text.includes('菇里菇怪') || text.includes('strangest of rooms')) {
+    else if (hk === 'mushrooms-hint') {
       for (let round = 0; round < 3 && !done(); round++) {
         const shrooms = byFiles([F.shroom1, F.shroom2]);
         if (!shrooms.length) break;
@@ -489,7 +487,7 @@
       }
     }
     // ===== 第 15 期：合成并点燃椰子炸弹叫醒熊獾 =====
-    else if (hk === 'bearger-hint' || hk.includes('bearger') || text.includes('cocophonous') || text.includes('shaggiest sleeper') || text.includes('熊')) {
+    else if (hk === 'bearger-hint') {
       const before = snapMap();
       for (const fn of [F.coconut, F.rope, F.gunpowder, F.scimachine]) {
         const el = byFiles(fn)[0];
@@ -502,7 +500,7 @@
       if (!done() && byFiles(F.bearger)[0]) await clickEl(byFiles(F.bearger)[0]);
     }
     // ===== 第 16 期：翻找 3 处草堆救出小牛 =====
-    else if (hk.includes('beefalo') || hk.includes('calf') || text.includes('平原上面来闲逛') || text.includes('小牛脱困') || text.includes('beefalo') || text.includes('calf')) {
+    else if (hk === 'beefalo-hint') {
       for (const id of IDS.grass3) {
         if (done()) break;
         for (let k = 0; k < 18 && !done(); k++) {
@@ -513,12 +511,11 @@
       }
     }
     // ===== 第 17 期：找到 3 只树精守卫 =====
-    else if (hk === 'treeguards-hint' || hk.includes('treeguard') || text.includes('咱们又大又吓人') || text.includes('coniferous friends')) {
+    else if (hk === 'treeguards-hint') {
       const guards = IDS.treeguards3.map(byId).filter(Boolean);
       const list = guards.length ? guards : byFiles([F.tree1, F.tree2]);
       for (const tg of list) {
         if (done()) break;
-        // 8390215473 位于左边界 X=-2.7%，取偏右可见树干中心 0.72；右边界树精取偏左 0.35
         const fx = tg.X < 0 ? 0.72 : (tg.X + tg.W > 100 ? 0.35 : 0.5);
         await clickEl(tg, fx, 0.5);
       }
@@ -529,8 +526,8 @@
         }
       }
     }
-    // ===== 第 18 期：点破沼泽 9 个泡泡 =====
-    else if (hk.includes('bubble') || text.includes('那些泡泡是个啥') || text.includes('快来沼泽走一趟') || text.includes('bubble')) {
+    // ===== 第 18 期：点破沼泽 9 个泡泡（官方 HintKey: marshmerms-hint）=====
+    else if (hk === 'marshmerms-hint') {
       for (let round = 0; round < 3 && !done(); round++) {
         const bubbles = byFiles([F.bubble1, F.bubble2]);
         if (!bubbles.length) break;
@@ -541,7 +538,7 @@
       }
     }
     // ===== 第 19 期：点击 3 颗种子引来乌鸦 =====
-    else if (hk.includes('crow') || hk.includes('seed') || text.includes('我们肚子有点饿') || text.includes('一群乌鸦满天过') || text.includes('crow')) {
+    else if (hk === 'crows-hint') {
       for (const id of IDS.seeds3) {
         if (done()) break;
         const startCount = els().length;
@@ -554,7 +551,7 @@
       }
     }
     // ===== 第 20 期：用红桶堆好 5 座沙堡 =====
-    else if (hk === 'sandcastles-hint' || hk.includes('sandcastle') || text.includes('工具快快收集齐') || text.includes('建起堡垒高又大') || text.includes('castle')) {
+    else if (hk === 'sandcastles-hint') {
       for (let round = 0; round < 3 && !done(); round++) {
         const sands = byFiles([F.sand1, F.sand2]);
         if (!sands.length) break;
@@ -567,15 +564,26 @@
       }
     }
     // ===== 第 21 期：找到独眼巨鹿 =====
-    else if (hk.includes('deerclops') || text.includes('你觉得能找到我') || text.includes('满身鹿角一只眼') || text.includes('deerclops')) {
+    else if (hk === 'deerclops-hint') {
       for (let k = 0; k < 3 && !done(); k++) {
         const d = byFiles(F.deerclops)[0];
         if (!d) break;
         await clickEl(d);
       }
     }
+    // ===== 第 22 期：点击 3 件健身器材 =====
+    else if (hk === 'wolfgang-hint') {
+      for (let round = 0; round < 3 && !done(); round++) {
+        const gyms = byFiles([F.gym1, F.gym2, F.gym3]);
+        if (!gyms.length) break;
+        for (const g of gyms) {
+          if (done()) break;
+          await clickEl(g);
+        }
+      }
+    }
     // ===== 第 23 期：打火机依次点亮 5 支火炬 =====
-    else if (hk.includes('torch') || text.includes('比平时乖顺多了') || text.includes('地上插着根根木棒') || text.includes('torch')) {
+    else if (hk === 'willow-hint') {
       for (let round = 0; round < 3 && !done(); round++) {
         const torches = byFiles([F.torch1, F.torch2, F.torch3]);
         if (!torches.length) break;
@@ -588,7 +596,7 @@
       }
     }
     // ===== 第 24 期：连续追击大鹅 6 次 =====
-    else if (hk.includes('goose') || text.includes('追只野鹅满场忙') || text.includes('被找到六回就累瘫') || text.includes('goose')) {
+    else if (hk === 'woodie-hint') {
       for (let k = 0; k < 15 && !done(); k++) {
         const g = byId(IDS.goose);
         if (!g) break;
@@ -596,8 +604,8 @@
       }
     }
     // ===== 第 25 期：循环捡斧头砍完 6 棵褐色树 =====
-    else if (text.includes('先别急着刀斧入库') || text.includes('砍光那片褐色树丛')) {
-      for (let k = 0; k < 30 && !done(); k++) {
+    else if (hk === 'wendy-hint') {
+      for (let k = 0; k < 35 && !done(); k++) {
         if (!byFiles(F.chopTree).length) break;
         const ax = byFiles(F.axe)[0];
         if (ax) await clickEl(ax);
@@ -605,7 +613,7 @@
       }
     }
     // ===== 第 26 期：从底到顶依次拼好 WX-78 =====
-    else if (text.includes('照着说明书来探索') || text.includes('从底到顶依次找')) {
+    else if (hk === 'wx-hint') {
       const uncollected = ['39DEE0C7', '9E992277', '202C3189', 'E34E617E', '5C521DEA'];
       for (let round = 0; round < 3 && !done(); round++) {
         for (const id of IDS.wxParts5) {
@@ -618,7 +626,7 @@
       }
     }
     // ===== 第 27 期：给 11 个泄气气球充气 =====
-    else if (hk.includes('balloon') || text.includes('我们个个泄了气') || text.includes('可别给我们充太满') || text.includes('balloon')) {
+    else if (hk === 'wes-hint') {
       const balloons = byFiles(F.balloonDeflated).map(b => b.ID);
       for (const id of balloons) {
         if (done()) break;
@@ -633,7 +641,7 @@
       }
     }
     // ===== 第 28 期：凑齐 11+1 只蜘蛛后点女王 =====
-    else if (text.includes('一切为了女王陛下') || text.includes('替她凑齐一打孩子')) {
+    else if (hk === 'webber-hint') {
       const getDenCounts = () => {
         const counts = {};
         for (const d of IDS.spiderDens) counts[d] = 0;
@@ -645,9 +653,11 @@
         return counts;
       };
       const order = ['367428748834', '36327426847', '3523476468217', '3627383468548'];
+      const tries = { '367428748834': 0, '36327426847': 0, '3523476468217': 0, '3627383468548': 0 };
       const clickDenSafe = async dId => {
         const d = byId(dId);
         if (!d) return;
+        tries[dId] = (tries[dId] || 0) + 1;
         if (dId === '3627383468548') await clickEl(d, 0.7, 0.5);
         else if (dId === '3523476468217') await clickEl(d, 0.3, 0.5);
         else await clickEl(d);
@@ -660,7 +670,6 @@
           const sum = Object.values(counts).reduce((a, b) => a + b, 0);
           if (sum === targetSum) break;
           if (sum > targetSum) {
-            // 点满 4 只的巢第 5 下，让蜘蛛回巢
             const fullDen = order.find(d => counts[d] === 4);
             if (fullDen) await clickDenSafe(fullDen);
             else {
@@ -669,8 +678,9 @@
               else break;
             }
           } else {
-            // 优先点当前蜘蛛数最少且未满 4 只的巢，均匀出蛛避免遮挡
-            const avail = order.filter(d => counts[d] < 4).sort((a, b) => counts[a] - counts[b])[0];
+            const avail = order
+              .filter(d => counts[d] < 4)
+              .sort((a, b) => (counts[a] - counts[b]) || (tries[a] - tries[b]))[0];
             if (!avail) break;
             await clickDenSafe(avail);
           }
@@ -679,7 +689,7 @@
       }
     }
     // ===== 第 29 期：喂沃比吃 6 块怪物肉 =====
-    else if (text.includes('几份吓人的零嘴') || text.includes('吃顿怪物大餐')) {
+    else if (hk === 'walter-hint') {
       for (let round = 0; round < 2 && !done(); round++) {
         const meats = byFiles([F.meat1, F.meat2]);
         if (!meats.length) break;
@@ -697,7 +707,7 @@
       }
     }
     // ===== 第 30 期：用钟表匠工具修好怀表 =====
-    else if (text.includes('有张脸，有几只手') || text.includes('肚里齿轮塞得满满')) {
+    else if (hk === 'wanda-hint') {
       if (byFiles(F.clockTool)[0]) await clickEl(byFiles(F.clockTool)[0]);
       if (byId(IDS.targetWatch)) await clickEl(byId(IDS.targetWatch));
       if (!done()) {
@@ -709,27 +719,12 @@
       }
     }
     // ===== 第 31 期：拜访全部 9 位冒险家 =====
-    else if (isFinalDay) {
+    else if (hk === 'wilson-hint' || isFinalDay) {
       for (let round = 0; round < 2 && !done(); round++) {
         for (const id of IDS.survivors9) {
           if (done()) break;
           const s = byId(id);
           if (s) await clickEl(s);
-        }
-      }
-    }
-    // ===== 第 22 期：点击 3 件健身器材 =====
-    else if (
-      hk.includes('gym') || text.includes('gym') || text.includes('weight') || text.includes('dumbbell') ||
-      text.includes('kettlebell') || text.includes('哑铃') || text.includes('壶铃') || text.includes('实心球') ||
-      (byFiles(F.deerclops).length === 0 && byFiles([F.gym1, F.gym2, F.gym3]).length > 0)
-    ) {
-      for (let round = 0; round < 3 && !done(); round++) {
-        const gyms = byFiles([F.gym1, F.gym2, F.gym3]);
-        if (!gyms.length) break;
-        for (const g of gyms) {
-          if (done()) break;
-          await clickEl(g);
         }
       }
     }
